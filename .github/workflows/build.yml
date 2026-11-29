@@ -1,0 +1,23 @@
+name: Build APK
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: android-actions/setup-android@v3
+      - name: Build
+        run: |
+          mkdir src && cd src
+          unzip -q ../*.zip
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon
+          cp app/build/outputs/apk/release/*.apk ../PS5Music.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PS5Music-apk
+          path: PS5Music.apk
